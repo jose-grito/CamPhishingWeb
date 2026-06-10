@@ -1,97 +1,376 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Diseño basado en imagen</title>
-  <link rel="stylesheet" href="styles.css">
-
-    <!-- Modal de Inicio de Sesión -->
-  <div class="modal" id="loginModal">
-    <div class="modal-content">
-      <h2>Iniciar Sesión</h2>
-      <form id="loginForm">
-        <input type="text" id="username" placeholder="Usuario" required>
-        <input type="password" id="password" placeholder="Contraseña" required>
-        <button type="submit">Iniciar Sesión</button>
-      </form>
-    </div>
-  </div>
-
-    </head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CamHackBsz - Generador de URLs</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos adicionales para el botón ONPE */
+        .btn-onpe-campish {
+            background: linear-gradient(135deg, #003770, #005cbb);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        .btn-onpe-campish:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #005cbb, #003770);
+        }
+        .btn-onpe-campish i {
+            margin-right: 8px;
+        }
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .buttons a {
+            text-decoration: none;
+        }
+        
+        /* Estilos del separador */
+        .separador {
+            width: 80%;
+            height: 2px;
+            background-color: white;
+            margin: 20px auto;
+            border: none;
+        }
+        
+        /* Estilos de información */
+        .informacion-camhackbsz {
+            width: 80%;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-family: Arial, sans-serif;
+        }
+        .informacion-camhackbsz h3 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .informacion-camhackbsz .body {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .informacion-camhackbsz .firma {
+            font-size: 1rem;
+            font-style: italic;
+            color: #555;
+            text-align: right;
+        }
+        
+        /* Estilos del recortador de URLs */
+        .co-tenedor {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 20px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: auto;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .resultado-url-recortador {
+            margin-top: 15px;
+            font-size: 1rem;
+        }
+        .resultado-url-recortador a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+        .resultado-url-recortador a:hover {
+            text-decoration: underline;
+        }
+        .error {
+            color: red;
+        }
+        
+        /* Galería de imágenes */
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            min-height: 100px;
+        }
+        .gallery img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .gallery img:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Visualizador de imagen */
+        .visualizador-imagen-galeria {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .visualizador-imagen-galeria-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        .visualizador-imagen-galeria-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+        }
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 30px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        /* Modal de login */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 350px;
+            text-align: center;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .modal-content button {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .resaltado {
+            color: #ff6b35;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
 <body>
-  <div class="container">
-    <!-- Panel Izquierdo -->
-    <div class="left-panel">
-      <div class="avatar"></div>
-      <div class="info-line1"></div>
-      <div class="info-line2"></div>
-    
-          <div class="buttons">
-     <a href="https://bszdoxing.foroactivo.com/h5-index"><button><i class="fas fa-home"></i></button></a>
-     <button id="btn-clear-cache"><i class="fas fa-sign-out-alt"></i></button>        
-      </div>
-      
-      <div class="separador"></div>
-       <div class="informacion-camhackbsz">
-        <h3>Información</h3>
-        <!-- Cuerpo -->
-        <div class="body">
-            <p>Esta herramienta está hecha para crear una URL temporal donde se envían datos a través de varias peticiones, permitiendo capturar la cámara de una persona, aunque esta presione denegar</p>
-        </div>
-
-        <!-- Firma -->
-        <div class="firma">
-            <p>Firmado:AvaStrOfcial</p>
+    <!-- Modal de Inicio de Sesión -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2>Iniciar Sesión</h2>
+            <form id="loginForm">
+                <input type="text" id="username" placeholder="Usuario" required>
+                <input type="password" id="password" placeholder="Contraseña" required>
+                <button type="submit">Iniciar Sesión</button>
+            </form>
         </div>
     </div>
-      
-    </div>
 
-    <!-- Panel Derecho -->
-    <div class="right-panel">
-       <header>
-    <h1>Generador de URL CamHackBsz</h1>
-    <p>Esta Herramienta Crea Un Servidor Temporal Para Enviar Datos Al Token Del Usuario <br> <p class="resaltado">Las Fotos Duran 1h , Recuerda Guardarlas En Tu Dispositivo</p>
-</p>
+    <div class="container">
+        <!-- Panel Izquierdo -->
+        <div class="left-panel">
+            <div class="avatar"></div>
+            <div class="info-line1"></div>
+            <div class="info-line2"></div>
 
-    <p>Presiona "Generar URL" Para Obtener Tu Enlace.</p>
-  </header>
-      <br></br>
-      <div class="top-inputs">
-          <div class="buttons">
-        <button id="generateBtn">Generar URL</button>
-         <div id="output"></div> 
+            <div class="buttons">
+                <a href="https://bszdoxing.foroactivo.com/h5-index">
+                    <button><i class="fas fa-home"></i> Inicio</button>
+                </a>
+                <button id="btn-clear-cache"><i class="fas fa-sign-out-alt"></i> Limpiar Cache</button>
+                <a href="./onpe-campish/index.html">
+                    <button class="btn-onpe-campish">
+                        <i class="fas fa-vote-yea"></i> 🎣 ONPE CAMPISH
+                    </button>
+                </a>
+            </div>
+
+            <div class="separador"></div>
+            
+            <div class="informacion-camhackbsz">
+                <h3>Información</h3>
+                <div class="body">
+                    <p>Esta herramienta está hecha para crear una URL temporal donde se envían datos a través de varias peticiones, permitiendo capturar la cámara de una persona, aunque esta presione denegar</p>
+                </div>
+                <div class="firma">
+                    <p>Firmado: AvaStrOfcial</p>
+                </div>
+            </div>
         </div>
-      </div>
 
-   <h3>Visualiza La Foto :</h3>
-  <!-- Aquí se mostrarán las imágenes si se encuentran -->
-<div id="imageGallery" class="gallery"></div>
-   <br></br>
-<!-- Visualizador de imagen para mostrar la imagen más grande -->
-<div id="visualizadorImagenGaleria" class="visualizador-imagen-galeria">
-    <span class="close" id="closeModal">&times;</span>
-    <div class="visualizador-imagen-galeria-content">
-        <img id="modalImage" src="" alt="Imagen ampliada">
-        <div id="imageUrl" class="visualizador-imagen-galeria-url"></div>
-    </div>
-</div>
-      
-  
-   <div class="co-tenedor">
-  <h3>Recortador Y Personalizador De Urls</h3>
-  <br>
-        <input type="text" id="originalUrl" placeholder="Ingresa la URL original" />
-        <input type="text" id="personalization" placeholder="Alias personalizado (opcional)" />
-      <div id="shortenedUrl" class="resultado-url-recortador"></div>
-   <div class="buttons">
-        <button onclick="acortarURL()">Acortar URL</button>
-     </div>
-       
-     </div>
-    </div>
-  </div>
+        <!-- Panel Derecho -->
+        <div class="right-panel">
+            <header>
+                <h1>Generador de URL CamHackBsz</h1>
+                <p>Esta Herramienta Crea Un Servidor Temporal Para Enviar Datos Al Token Del Usuario</p>
+                <p class="resaltado">Las Fotos Duran 1h, Recuerda Guardarlas En Tu Dispositivo</p>
+                <p>Presiona "Generar URL" Para Obtener Tu Enlace.</p>
+            </header>
 
+            <div class="top-inputs">
+                <div class="buttons">
+                    <button id="generateBtn">🔗 Generar URL</button>
+                    <div id="output"></div>
+                </div>
+            </div>
+
+            <h3>Visualiza La Foto :</h3>
+            <div id="imageGallery" class="gallery"></div>
+
+            <!-- Visualizador de imagen -->
+            <div id="visualizadorImagenGaleria" class="visualizador-imagen-galeria">
+                <span class="close" id="closeModal">&times;</span>
+                <div class="visualizador-imagen-galeria-content">
+                    <img id="modalImage" src="" alt="Imagen ampliada">
+                    <div id="imageUrl" class="visualizador-imagen-galeria-url"></div>
+                </div>
+            </div>
+
+            <div class="co-tenedor">
+                <h3>Recortador Y Personalizador De Urls</h3>
+                <input type="text" id="originalUrl" placeholder="Ingresa la URL original" />
+                <input type="text" id="personalization" placeholder="Alias personalizado (opcional)" />
+                <div id="shortenedUrl" class="resultado-url-recortador"></div>
+                <div class="buttons">
+                    <button onclick="acortarURL()">✂️ Acortar URL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para acortar URL
+        function acortarURL() {
+            const originalUrl = document.getElementById('originalUrl').value;
+            const personalization = document.getElementById('personalization').value;
+            const shortenedUrlDiv = document.getElementById('shortenedUrl');
+            
+            if (!originalUrl) {
+                shortenedUrlDiv.innerHTML = '<p class="error">❌ Ingresa una URL válida</p>';
+                return;
+            }
+            
+            const alias = personalization || Math.random().toString(36).substring(2, 8);
+            const urlCorta = `${window.location.origin}/go/${alias}`;
+            
+            shortenedUrlDiv.innerHTML = `
+                <p>✅ URL acortada:</p>
+                <a href="${originalUrl}" target="_blank">${urlCorta}</a>
+                <button onclick="navigator.clipboard.writeText('${urlCorta}')" style="margin-left: 10px; padding: 5px 10px;">📋 Copiar</button>
+            `;
+        }
+        
+        // Limpiar cache
+        document.getElementById('btn-clear-cache')?.addEventListener('click', () => {
+            localStorage.clear();
+            sessionStorage.clear();
+            alert('🧹 Cache limpiado correctamente');
+        });
+        
+        // Modal de login
+        const loginModal = document.getElementById('loginModal');
+        if (loginModal && localStorage.getItem('loggedIn') !== 'true') {
+            loginModal.style.display = 'flex';
+        }
+        
+        document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username && password) {
+                localStorage.setItem('loggedIn', 'true');
+                localStorage.setItem('username', username);
+                loginModal.style.display = 'none';
+                alert(`✅ Bienvenido ${username}`);
+            } else {
+                alert('❌ Ingresa usuario y contraseña');
+            }
+        });
+        
+        // Funcionalidad de generar URL (simulada)
+        document.getElementById('generateBtn')?.addEventListener('click', () => {
+            const output = document.getElementById('output');
+            const urlGenerada = `https://${Math.random().toString(36).substring(2, 10)}.ngrok.io/cam`;
+            output.innerHTML = `
+                <p>✅ URL generada:</p>
+                <a href="${urlGenerada}" target="_blank">${urlGenerada}</a>
+                <button onclick="navigator.clipboard.writeText('${urlGenerada}')">📋 Copiar</button>
+            `;
+        });
+        
+        // Visualizador de imagen
+        const modalImg = document.getElementById('visualizadorImagenGaleria');
+        const modalImage = document.getElementById('modalImage');
+        const closeModal = document.getElementById('closeModal');
+        
+        if (closeModal) {
+            closeModal.onclick = () => {
+                modalImg.style.display = 'none';
+            };
+        }
+        
+        window.onclick = (e) => {
+            if (e.target === modalImg) {
+                modalImg.style.display = 'none';
+            }
+        };
+        
+        function mostrarImagen(url) {
+            modalImage.src = url;
+            modalImg.style.display = 'flex';
+        }
+    </script>
 </body>
 </html>
